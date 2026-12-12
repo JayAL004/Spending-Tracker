@@ -1,0 +1,193 @@
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.io.*;
+
+public class CategoryClassifier {
+    
+    private LinkedHashMap<String, String> keywords;
+    private LinkedHashSet<String> categories;
+    private final String CATEGORY_FILE = "categories.txt";
+    private final String KEYWORD_FILE = "keywords.txt";
+
+
+    //Initialize classifier with some default keywords
+    public CategoryClassifier() {
+        keywords = new LinkedHashMap<>();
+        categories = new LinkedHashSet<>();
+
+        //Default Categories
+        categories.add("Food & Drinks");
+        categories.add("Groceries");
+        categories.add("Transportation");
+        categories.add("Shopping");
+        categories.add("Entertainment");
+        categories.add("Bills & Utilities");
+        categories.add("Other");
+
+        //Food and Drinks
+        keywords.put("starbucks", "Food & Drinks");
+        keywords.put("mcdonalds", "Food & Drinks");
+        keywords.put("coffee", "Food & Drinks");
+        keywords.put("restaurant", "Food & Drinks");
+        keywords.put("takeout", "Food & Drinks");
+        keywords.put("eat out", "Food & Drinks");
+
+        //Groceries
+        keywords.put("costco", "Groceries");
+        keywords.put("shoprite", "Groceries");
+        keywords.put("stop & shop", "Groceries");
+        keywords.put("aldi", "Groceries");
+        keywords.put("groceries", "Groceries");
+
+        //Transportation
+        keywords.put("uber", "Transportation");
+        keywords.put("gas", "Transportation");
+        keywords.put("train", "Transportation");
+        keywords.put("parking", "Transportation");
+        keywords.put("flight", "Transportation");
+
+        //Shopping
+        keywords.put("amazon", "Shopping");
+        keywords.put("online purchase", "Shopping");
+        keywords.put("target", "Shopping");
+        keywords.put("clothing", "Shopping");
+        
+        //Entertainment
+        keywords.put("netflix", "Entertainment");
+        keywords.put("spotify", "Entertainment");
+        keywords.put("movies", "Entertainment");
+        
+        //Bills and utilities
+        keywords.put("electricity", "Bills and utilities");
+        keywords.put("internet", "Bill and utilities");
+        keywords.put("rent", "Bills and utilities");
+
+        loadData();
+    }
+    //Auto classify purchase
+    public String classify(String description) {
+        description = description.toLowerCase().trim();
+
+        //Check for exact match first
+        if (keywords.containsKey(description)) {
+            return keywords.get(description);
+        }
+        //Search for matching keywords
+        for (String keyword : keywords.keySet()) {
+            if(description.contains(keyword)) {
+                return keywords.get(keyword);
+            }
+        }
+        return "Unknown";
+    }
+    //Add a new custom category
+    public boolean addCategory(String category) {
+        category = category.trim();
+
+        //Prevent empty or reserved category names
+        if(category.isEmpty() ||
+        category.equalsIgnoreCase("Unknown")) {
+            return false;
+        }
+        //Prevent duplicates
+        for (String existing : categories) {
+            if(existing.equalsIgnoreCase(category)) {
+                return false;
+            }
+        }
+        categories.add(category);
+        saveData();
+        return true;
+    }
+    //Learn new keyword or update existing one
+    public boolean addKeyword(String keyword, String category) {
+        keyword = keyword.toLowerCase().trim();
+        category = category.trim();
+
+        if (keyword.isEmpty()) {
+            return false;
+        }
+
+        //Ensure category exists
+        for (String existing : categories) {
+            if (existing.equalsIgnoreCase(category)) {
+                keywords.put(keyword, existing);
+                saveData();
+                return true;
+            }
+        }
+        return false;
+    }
+    //Return all avaliable categories
+    public LinkedHashSet<String> getCategories() {
+        return new LinkedHashSet<>(categories);
+    }
+    //Display all avaliable categories
+    public void displayCategories() {
+        int number = 1;
+
+        for(String category : categories) {
+            System.out.println(number + ". " + category);
+            number++;
+        }
+    }
+    //Display all known keyword associations
+    public void displayKeywords() {
+        for (String keyword : keywords.keySet()) {
+            System.out.println(keyword + ": " + keywords.get(keyword));
+        }
+    }
+    //Save categories and keyword associations to files
+    public void saveData() {
+        try(
+            PrintWriter categoryWriter = new PrintWriter(CATEGORY_FILE);
+            PrintWriter keywordWriter = new PrintWriter(KEYWORD_FILE)
+        ) {
+            //Save all categories
+            for (String category : categories) {
+                categoryWriter.println(category);
+            }
+            //Save all keyword category associations
+            for (String keyword : keywords.keySet()) {
+                keywordWriter.println(keyword + "=" + keywords.get(keyword));
+            }
+        } catch (IOException e) {
+            System.out.println("Error saving classifier data.");
+        }
+    }
+    //Load previously saved 
+    public void loadData() {
+
+        //Load categories
+        try(BufferedReader reader = new BufferedReader(new FileReader(CATEGORY_FILE))) {
+            String line;
+
+            while ((line = reader.readLine()) != null) {
+                categories.add(line);
+            }
+        } catch (FileNotFoundException e) {
+            //No saved categories yet
+        } catch (IOException e) {
+            System.out.println("Error loading categories.");
+        }
+        //Load keywords
+         try (BufferedReader reader =
+            new BufferedReader(new FileReader(KEYWORD_FILE))) {
+
+        String line;
+
+        while ((line = reader.readLine()) != null) {
+            String[] parts = line.split("=", 2);
+
+            if (parts.length == 2) {
+                keywords.put(parts[0], parts[1]);
+            }
+        }
+
+    } catch (FileNotFoundException e) {
+        // No saved keywords yet
+    } catch (IOException e) {
+        System.out.println("Error loading keywords.");
+        }
+    }
+}
