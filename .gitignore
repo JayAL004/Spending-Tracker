@@ -29,3 +29,6 @@ replay_pid*
 # Locally stored user data
 categories.txt
 keywords.txt
+
+expenses.csv
+out/

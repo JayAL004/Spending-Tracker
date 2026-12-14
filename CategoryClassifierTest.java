@@ -1,24 +1,27 @@
+package spendingtracker;
+
 public class CategoryClassifierTest {
 
     public static void main(String[] args) {
 
         CategoryClassifier classifier = new CategoryClassifier();
 
-        // Check previously saved information
-        System.out.println("Before adding new data:");
-        System.out.println("Sephora: " + classifier.classify("Sephora"));
+        // Test whole-word matching
+        System.out.println("Las Vegas: " + classifier.classify("Las Vegas"));
+        System.out.println("Training: " + classifier.classify("Training"));
+        System.out.println("Uber ride: " + classifier.classify("Uber ride"));
 
-        classifier.displayCategories();
+        // Test longest keyword matching
+        classifier.addKeyword("uber eats", "Food & Drinks");
+        System.out.println("Uber Eats delivery: " +
+            classifier.classify("Uber Eats delivery"));
 
-        System.out.println("Category added: " +
-            classifier.addCategory("Beauty"));
+        // Test corrected category names
+        System.out.println("Internet bill: " +
+            classifier.classify("Internet bill"));
 
-        System.out.println("Keyword added: " +
-            classifier.addKeyword("Sephora", "Beauty"));
-
-        System.out.println("\nAfter adding new data:");
-        System.out.println("Sephora: " + classifier.classify("Sephora"));
-
-        classifier.displayCategories();
+        // Test invalid keyword validation
+        System.out.println("Invalid keyword added: " +
+            classifier.addKeyword("a=b", "Shopping"));
     }
 }
