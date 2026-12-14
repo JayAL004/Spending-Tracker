@@ -4,7 +4,7 @@ A spending tracker written in Java. You enter each purchase as you make it, the 
 
 It runs in the terminal, keeps your data in a CSV file on your own computer, and doesn't need an account or an internet connection.
 
-CS 241 final project by Jordan, Haylie, and Ethan.
+CS 241 final project by Jordan and Haylie.
 
 ## Features
 
