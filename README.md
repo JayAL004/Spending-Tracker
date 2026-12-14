@@ -91,12 +91,12 @@ mvn test
 
 | ADT / algorithm | Where it is used | Custom or built in | Why |
 |---|---|---|---|
-| **Min-heap** | Finding the top 5 expenses (`MinHeap`, `SpendingTracker.topExpenses`) | Custom, written from scratch | Keeps only the 5 biggest expenses seen so far, so we never sort the whole list. O(m log n) for m expenses and the top n. |
-| **Merge sort** | Ordering the monthly report (`Sorts`) | Custom, written from scratch | Stable, and O(n log n) every time. Equal totals stay in a predictable order. |
+| **Min-heap** | Finding the top 5 expenses (`SpendingTracker.topExpenses`) | Built in (`PriorityQueue`) | Keeps only the 5 biggest expenses seen so far, so we never sort the whole list. O(m log n) for m expenses and the top n. |
 | **Stack** | Undo (`ArrayDeque` used as a stack) | Built in | The last expense entered is the first one undone (last in, first out). |
-| **Hash map** | Category totals for each month, and the limit for each category | Built in (`HashMap`) | Constant-time lookups, so checking a limit after every new expense is instant. |
+| **Hash map** | The limit for each category, the first spelling used for each category name, and the totals while building the report | Built in (`HashMap`) | Constant-time lookups, so checking a limit after every new expense is instant. |
 | **Self-balancing search tree** | Expenses by date (`TreeMap`, a red-black tree) | Built in | Keeps dates sorted, so "everything from Nov 5 to Nov 15" is a quick range lookup, O(log n + k). |
-| **Hash set** | The set of category names (`HashSet`) | Built in | A category can only exist once. |
+| **Sorting with comparators** | Ordering the monthly report, biggest first (`List.sort`) | Built in (Java uses TimSort, a merge sort variant) | O(n log n), and equal totals stay in a predictable order (ties are broken by name). |
+| **Linked hash map and set** | The classifier's keyword-to-category map and its list of categories (`LinkedHashMap`, `LinkedHashSet`) | Built in | Keeps keywords and categories in the order they were added, so the saved files and the category list stay in a stable order. |
 | **Comparators / lambdas** | Different orderings for expenses and category totals | Built in | One comparator per ordering instead of a separate sort method for each. |
 
 ## Project layout
@@ -109,8 +109,6 @@ src/main/java/spendingtracker/
     CsvStore.java        saves and loads the CSV file
     Expense.java         one purchase (immutable)
     MoneyUtil.java       parsing and formatting money
-    MinHeap.java         our own min-heap
-    Sorts.java           our own merge sort
     CategoryClassifier.java  suggests a category from a note, learns new keywords
     CategoryClassifierDemo.java  a small demo main for the classifier
 src/test/java/spendingtracker/
